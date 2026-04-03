@@ -1,0 +1,8 @@
+{
+  "name": "whereis",
+  "version": "1.0.0",
+  "description": "A world map showing your current city-level location for friends to see",
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  }
+}

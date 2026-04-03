@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where Is?</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      text-align: center;
+      padding: 1.5rem 1rem 1rem;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    #status {
+      margin-top: 0.5rem;
+      font-size: 1rem;
+      color: #94a3b8;
+    }
+    #status .city {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    #status .dates {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+    #map-container {
+      flex: 1;
+      margin: 1rem;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      min-height: 400px;
+    }
+    #map { height: 100%; width: 100%; }
+    .no-location {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+    /* Custom marker pulse */
+    .pulse-marker {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 rgba(56, 189, 248, 0.4);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      70% { box-shadow: 0 0 0 20px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    footer {
+      text-align: center;
+      padding: 0.75rem;
+      color: #475569;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Where Is?</h1>
+    <div id="status">Loading...</div>
+  </header>
+  <div id="map-container">
+    <div id="map"></div>
+  </div>
+  <footer>Last updated automatically</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map', {
+      zoomControl: true,
+      attributionControl: true,
+    }).setView([20, 0], 2);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    async function loadLocation() {
+      try {
+        const res = await fetch('/api/location');
+        const data = await res.json();
+
+        if (!data.location) {
+          document.getElementById('status').innerHTML =
+            'No location set yet.';
+          return;
+        }
+
+        const loc = data.location;
+        const label = loc.label || `${loc.city}, ${loc.country}`;
+
+        // Update status text
+        let dateInfo = '';
+        if (loc.start_date) {
+          const start = new Date(loc.start_date + 'T00:00:00').toLocaleDateString(undefined, {
+            month: 'short', day: 'numeric', year: 'numeric'
+          });
+          if (loc.end_date) {
+            const end = new Date(loc.end_date + 'T00:00:00').toLocaleDateString(undefined, {
+              month: 'short', day: 'numeric', year: 'numeric'
+            });
+            dateInfo = `${start} - ${end}`;
+          } else {
+            dateInfo = `Since ${start}`;
+          }
+        }
+
+        document.getElementById('status').innerHTML =
+          `Currently in <span class="city">${label}</span>` +
+          (dateInfo ? `<div class="dates">${dateInfo}</div>` : '');
+
+        // Add pulsing marker
+        const pulseIcon = L.divIcon({
+          className: '',
+          html: '<div class="pulse-marker"></div>',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10],
+        });
+
+        L.marker([loc.lat, loc.lng], { icon: pulseIcon })
+          .addTo(map)
+          .bindPopup(`<strong>${label}</strong>` + (dateInfo ? `<br><small>${dateInfo}</small>` : ''));
+
+        map.setView([loc.lat, loc.lng], 5, { animate: true });
+
+      } catch (err) {
+        document.getElementById('status').textContent = 'Failed to load location.';
+        console.error(err);
+      }
+    }
+
+    loadLocation();
+  </script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where Is — Admin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #f8fafc; }
+    h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #cbd5e1; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Login */
+    #login-section { max-width: 360px; margin: 4rem auto; }
+    #login-section h1 { text-align: center; }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 0.75rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus { border-color: #38bdf8; }
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    .btn-primary { background: #38bdf8; color: #0f172a; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+
+    /* Card */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Location list */
+    .location-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .location-item:last-child { border-bottom: none; }
+    .location-info .city-name { font-weight: 600; color: #f8fafc; }
+    .location-info .date-range { font-size: 0.8rem; color: #64748b; margin-top: 0.15rem; }
+    .location-actions { display: flex; gap: 0.5rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .badge-active { background: #065f46; color: #6ee7b7; }
+    .badge-upcoming { background: #1e3a5f; color: #7dd3fc; }
+    .badge-past { background: #3f3f46; color: #a1a1aa; }
+
+    .message {
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    }
+    .message-success { background: #065f46; color: #6ee7b7; }
+    .message-error { background: #7f1d1d; color: #fca5a5; }
+
+    .nav { margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Section -->
+  <div id="login-section">
+    <h1>Where Is — Admin</h1>
+    <div class="card" style="margin-top: 1rem;">
+      <div class="form-group">
+        <label for="password">Admin Password</label>
+        <input type="password" id="password" placeholder="Enter password" />
+      </div>
+      <button class="btn-primary" onclick="login()" style="width:100%; margin-top: 0.5rem;">
+        Sign In
+      </button>
+      <div id="login-error" class="message message-error" style="display:none; margin-top:0.75rem;"></div>
+    </div>
+  </div>
+
+  <!-- Admin Section (hidden until login) -->
+  <div id="admin-section" class="container" style="display: none;">
+    <div class="nav">
+      <a href="/">← Back to Map</a>
+    </div>
+    <h1>Manage Locations</h1>
+
+    <div id="message" class="message" style="display:none;"></div>
+
+    <!-- Add/Edit Form -->
+    <div class="card" id="form-card">
+      <h2 id="form-title">Add New Location</h2>
+      <input type="hidden" id="edit-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label for="city">City</label>
+          <input type="text" id="city" placeholder="e.g. San Francisco" />
+        </div>
+        <div class="form-group">
+          <label for="country">Country</label>
+          <input type="text" id="country" placeholder="e.g. USA" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="lat">Latitude</label>
+          <input type="number" id="lat" step="any" placeholder="37.7749" />
+        </div>
+        <div class="form-group">
+          <label for="lng">Longitude</label>
+          <input type="number" id="lng" step="any" placeholder="-122.4194" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="label">Label (optional, defaults to "City, Country")</label>
+        <input type="text" id="label" placeholder="e.g. Home Base" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input type="date" id="start_date" />
+        </div>
+        <div class="form-group">
+          <label for="end_date">End Date (optional, leave empty for ongoing)</label>
+          <input type="date" id="end_date" />
+        </div>
+      </div>
+      <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+        <button class="btn-primary" onclick="saveLocation()">Save</button>
+        <button class="btn-secondary" onclick="resetForm()" id="cancel-btn" style="display:none;">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Location List -->
+    <h2>All Locations</h2>
+    <div class="card" id="locations-list">
+      <div style="color: #64748b; text-align: center; padding: 1rem;">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('whereis_token');
+
+    // Check if already logged in
+    if (token) {
+      showAdmin();
+    }
+
+    async function login() {
+      const password = document.getElementById('password').value;
+      const errEl = document.getElementById('login-error');
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Login failed';
+          errEl.style.display = 'block';
+          return;
+        }
+        token = data.token;
+        localStorage.setItem('whereis_token', token);
+        showAdmin();
+      } catch (e) {
+        errEl.textContent = 'Connection error';
+        errEl.style.display = 'block';
+      }
+    }
+
+    // Allow Enter key on password field
+    document.getElementById('password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') login();
+    });
+
+    function showAdmin() {
+      document.getElementById('login-section').style.display = 'none';
+      document.getElementById('admin-section').style.display = 'block';
+      loadLocations();
+    }
+
+    function showMessage(text, type) {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.className = `message message-${type}`;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      };
+    }
+
+    async function loadLocations() {
+      try {
+        const res = await fetch('/api/admin/locations', { headers: authHeaders() });
+        if (res.status === 401) {
+          localStorage.removeItem('whereis_token');
+          location.reload();
+          return;
+        }
+        const data = await res.json();
+        renderLocations(data.locations);
+      } catch (e) {
+        document.getElementById('locations-list').innerHTML =
+          '<div style="color:#ef4444;padding:1rem;">Failed to load locations</div>';
+      }
+    }
+
+    function getBadge(loc) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (loc.start_date <= today && (!loc.end_date || loc.end_date >= today)) {
+        return '<span class="badge badge-active">ACTIVE</span>';
+      }
+      if (loc.start_date > today) {
+        return '<span class="badge badge-upcoming">UPCOMING</span>';
+      }
+      return '<span class="badge badge-past">PAST</span>';
+    }
+
+    function formatDate(d) {
+      if (!d) return '';
+      return new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
+        month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    function renderLocations(locations) {
+      if (!locations.length) {
+        document.getElementById('locations-list').innerHTML =
+          '<div style="color:#64748b;text-align:center;padding:1rem;">No locations yet. Add one above.</div>';
+        return;
+      }
+      document.getElementById('locations-list').innerHTML = locations.map(loc => `
+        <div class="location-item">
+          <div class="location-info">
+            <div>
+              <span class="city-name">${loc.city}, ${loc.country}</span>
+              ${getBadge(loc)}
+            </div>
+            <div class="date-range">
+              ${formatDate(loc.start_date)}${loc.end_date ? ' — ' + formatDate(loc.end_date) : ' — ongoing'}
+              &nbsp;·&nbsp; ${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)}
+              ${loc.label ? ' · "' + loc.label + '"' : ''}
+            </div>
+          </div>
+          <div class="location-actions">
+            <button class="btn-secondary btn-sm" onclick="editLocation(${loc.id})">Edit</button>
+            <button class="btn-danger btn-sm" onclick="deleteLocation(${loc.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveLocation() {
+      const editId = document.getElementById('edit-id').value;
+      const body = {
+        city: document.getElementById('city').value.trim(),
+        country: document.getElementById('country').value.trim(),
+        lat: parseFloat(document.getElementById('lat').value),
+        lng: parseFloat(document.getElementById('lng').value),
+        label: document.getElementById('label').value.trim(),
+        start_date: document.getElementById('start_date').value,
+        end_date: document.getElementById('end_date').value || null,
+      };
+
+      if (!body.city || !body.country || isNaN(body.lat) || isNaN(body.lng) || !body.start_date) {
+        showMessage('City, country, lat, lng, and start date are required.', 'error');
+        return;
+      }
+
+      try {
+        const url = editId ? `/api/admin/locations/${editId}` : '/api/admin/locations';
+        const method = editId ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: authHeaders(),
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          const data = await res.json();
+          showMessage(data.error || 'Failed to save', 'error');
+          return;
+        }
+        showMessage(editId ? 'Location updated!' : 'Location added!', 'success');
+        resetForm();
+        loadLocations();
+      } catch (e) {
+        showMessage('Connection error', 'error');
+      }
+    }
+
+    async function deleteLocation(id) {
+      if (!confirm('Delete this location entry?')) return;
+      try {
+        await fetch(`/api/admin/locations/${id}`, {
+          method: 'DELETE',
+          headers: authHeaders(),
+        });
+        showMessage('Location deleted.', 'success');
+        loadLocations();
+      } catch (e) {
+        showMessage('Failed to delete', 'error');
+      }
+    }
+
+    async function editLocation(id) {
+      try {
+        const res = await fetch('/api/admin/locations', { headers: authHeaders() });
+        const data = await res.json();
+        const loc = data.locations.find(l => l.id === id);
+        if (!loc) return;
+
+        document.getElementById('edit-id').value = loc.id;
+        document.getElementById('city').value = loc.city;
+        document.getElementById('country').value = loc.country;
+        document.getElementById('lat').value = loc.lat;
+        document.getElementById('lng').value = loc.lng;
+        document.getElementById('label').value = loc.label || '';
+        document.getElementById('start_date').value = loc.start_date;
+        document.getElementById('end_date').value = loc.end_date || '';
+        document.getElementById('form-title').textContent = 'Edit Location';
+        document.getElementById('cancel-btn').style.display = 'inline-block';
+        document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+      } catch (e) {
+        showMessage('Failed to load location for editing', 'error');
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('city').value = '';
+      document.getElementById('country').value = '';
+      document.getElementById('lat').value = '';
+      document.getElementById('lng').value = '';
+      document.getElementById('label').value = '';
+      document.getElementById('start_date').value = '';
+      document.getElementById('end_date').value = '';
+      document.getElementById('form-title').textContent = 'Add New Location';
+      document.getElementById('cancel-btn').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
